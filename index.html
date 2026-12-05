@@ -1390,7 +1390,7 @@ const DEFAULT_MONTH = "Dec26";
         return fresh;
       }
 
-      async function pushRoomToCloud(roomCode, dataObj, topicsObj, colorsObj, forceOverwriteEmpty) {
+    async function pushRoomToCloud(roomCode, dataObj, topicsObj, colorsObj, forceOverwriteEmpty) {
         if (isApplyingRemoteUpdate) return Promise.resolve();
         const code = normalizeRoom(roomCode);
         const cleanData = sanitizeRoomPayload(dataObj, code) || getDefaultRoomPayload();
@@ -1400,14 +1400,15 @@ const DEFAULT_MONTH = "Dec26";
         try { localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(cleanData)); } catch (_) {}
 
         if (!fbDbRef) {
+          await initFirebaseSync();
+        }
+        if (!fbDbRef) {
           setSyncStatus("offline", "ออฟไลน์");
           return Promise.resolve();
         }
 
-      setSyncStatus("syncing", "ส่ง...");
+        setSyncStatus("syncing", "ส่ง...");
         try {
-          // >>> ลบบล็อก if (!hasAnyRoomEntries(cleanData) && !forceOverwriteEmpty) { ... } ตรงนี้ออก <<<
-
           const record = {
             data: cleanData,
             topics: topicsObj || loadRoomTopics(code),
@@ -1482,18 +1483,18 @@ const DEFAULT_MONTH = "Dec26";
         const cleanRemote = sanitizeRoomPayload(val.data, code);
         if (!cleanRemote) return false;
 
-        const remoteTs = Number(val.updatedAt) || Number(cleanRemote.updatedAt) || 0;
+   const remoteTs = Number(val.updatedAt) || Number(cleanRemote.updatedAt) || 0;
         const localData = loadRoomData(code);
-        const localMonths = Object.keys(localData.months || {});
-        const remoteMonths = Object.keys(cleanRemote.months || {});
+        const localEntries = countRoomEntries(localData);
+        const remoteEntries = countRoomEntries(cleanRemote);
 
         if (Date.now() < localMutationUntil && remoteTs <= lastAppliedTs) {
           return false;
         }
-        if (localMonths.length > remoteMonths.length && countRoomEntries(localData) >= countRoomEntries(cleanRemote)) {
+        if (remoteTs < lastAppliedTs) {
           return false;
         }
-        if (hasAnyRoomEntries(localData) && !hasAnyRoomEntries(cleanRemote) && remoteTs < bootTimestamp) {
+        if (localEntries > 0 && remoteEntries === 0 && remoteTs <= lastAppliedTs) {
           return false;
         }
 
