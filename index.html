@@ -919,16 +919,17 @@ const EMBEDDED_FIREBASE_CONFIG = {
   measurementId: "G-643QVHVYTJ"
 };
 
-      const ROOM_ACTIVE_KEY = "budget_cc_active_room_v1";
-      const ROOM_DATA_PREFIX = "budget_cc_room_data_live_";
-      const ROOM_TOPICS_PREFIX = "budget_cc_room_topics_live_";
-      const ROOM_COLORS_PREFIX = "budget_cc_room_colors_live_";
-      const FB_COMPAT_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
-      const FB_DB_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js";
+    const PROJECT_PREFIX = "bchop_217ef_";
+const ROOM_ACTIVE_KEY = PROJECT_PREFIX + "active_room_v1";
+const ROOM_DATA_PREFIX = PROJECT_PREFIX + "room_data_live_";
+const ROOM_TOPICS_PREFIX = PROJECT_PREFIX + "room_topics_live_";
+const ROOM_COLORS_PREFIX = PROJECT_PREFIX + "room_colors_live_";
+const FB_COMPAT_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
+const FB_DB_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js";
 
-      const DEFAULT_ROOM = "CHINGCHOP1";
-      const PARTNER_ROOM = "BELL23";
-      const DEFAULT_MONTH = "Dec26";
+const DEFAULT_ROOM = "ROOM_217EF"; // ตั้งชื่อห้องตั้งต้นให้ไม่ซ้ำข้ามโปรเจกต์
+const PARTNER_ROOM = "PARTNER_217EF";
+const DEFAULT_MONTH = "Dec26";
 
       const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       const MONTH_TH_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
@@ -1403,17 +1404,9 @@ const EMBEDDED_FIREBASE_CONFIG = {
           return Promise.resolve();
         }
 
-        setSyncStatus("syncing", "ส่ง...");
+      setSyncStatus("syncing", "ส่ง...");
         try {
-          if (!hasAnyRoomEntries(cleanData) && !forceOverwriteEmpty) {
-            const snap = await fbDbRef.child("rooms/" + code).once("value");
-            const existingVal = snap.val();
-            const existingClean = existingVal && sanitizeRoomPayload(existingVal.data, code);
-            if (existingClean && hasAnyRoomEntries(existingClean)) {
-              applyCloudSnapshot(existingVal, code, false, true);
-              return;
-            }
-          }
+          // >>> ลบบล็อก if (!hasAnyRoomEntries(cleanData) && !forceOverwriteEmpty) { ... } ตรงนี้ออก <<<
 
           const record = {
             data: cleanData,
@@ -1529,17 +1522,11 @@ const EMBEDDED_FIREBASE_CONFIG = {
             try { localStorage.setItem(ROOM_COLORS_PREFIX + code, JSON.stringify(val.colors)); } catch (_) {}
           }
 
-          const mergedMonths = { ...cleanRemote.months };
-          if (hasAnyRoomEntries(localData)) {
-            localMonths.forEach((mk) => {
-              if (!mergedMonths[mk] && hasAnyRoomEntries({ months: { [mk]: localData.months[mk] } })) {
-                mergedMonths[mk] = localData.months[mk];
-              }
-            });
-          }
-          const orderedMerged = {};
-          sortMonthKeys(Object.keys(mergedMonths)).forEach((k) => { orderedMerged[k] = mergedMonths[k]; });
-          cleanRemote.months = orderedMerged;
+         const orderedCleanMonths = {};
+          sortMonthKeys(Object.keys(cleanRemote.months || {})).forEach((k) => {
+            orderedCleanMonths[k] = cleanRemote.months[k];
+          });
+          cleanRemote.months = orderedCleanMonths;
           cleanRemote.updatedAt = lastAppliedTs;
 
           try { localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(cleanRemote)); } catch (_) {}
@@ -1638,9 +1625,9 @@ const EMBEDDED_FIREBASE_CONFIG = {
           if (!window.firebase.apps.length) {
             window.firebase.initializeApp(EMBEDDED_FIREBASE_CONFIG);
           }
-          const db = window.firebase.database();
-          fbDbRef = db.ref("budget_cc_live_v1");
-          bindFirebaseRoomListener(activeRoom);
+       const db = window.firebase.database();
+fbDbRef = db.ref(PROJECT_PREFIX + "live_v1");
+bindFirebaseRoomListener(activeRoom);
         } catch (_) {
           fbDbRef = null;
           setSyncStatus("offline", "ออฟไลน์");
