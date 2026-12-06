@@ -369,6 +369,7 @@
     .item-drawer.open { display: flex; }
 
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 
     .field-label { display: block; font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
     .input-box, .select-box {
@@ -908,28 +909,28 @@
     (function () {
       "use strict";
 
-const EMBEDDED_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyCFyEnZhI-ZQAoWyCRj6r1x9MieHsjgL8Q",
-  authDomain: "budgetchop-217ef.firebaseapp.com",
-  databaseURL: "https://budgetchop-217ef-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "budgetchop-217ef",
-  storageBucket: "budgetchop-217ef.firebasestorage.app",
-  messagingSenderId: "1032422465042",
-  appId: "1:1032422465042:web:58b2f8cd6ad61b0dedc2cb",
-  measurementId: "G-643QVHVYTJ"
-};
+      const EMBEDDED_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyCFyEnZhI-ZQAoWyCRj6r1x9MieHsjgL8Q",
+        authDomain: "budgetchop-217ef.firebaseapp.com",
+        databaseURL: "https://budgetchop-217ef-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "budgetchop-217ef",
+        storageBucket: "budgetchop-217ef.firebasestorage.app",
+        messagingSenderId: "1032422465042",
+        appId: "1:1032422465042:web:58b2f8cd6ad61b0dedc2cb",
+        measurementId: "G-643QVHVYTJ"
+      };
 
-    const PROJECT_PREFIX = "bchop_217ef_";
-const ROOM_ACTIVE_KEY = PROJECT_PREFIX + "active_room_v1";
-const ROOM_DATA_PREFIX = PROJECT_PREFIX + "room_data_live_";
-const ROOM_TOPICS_PREFIX = PROJECT_PREFIX + "room_topics_live_";
-const ROOM_COLORS_PREFIX = PROJECT_PREFIX + "room_colors_live_";
-const FB_COMPAT_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
-const FB_DB_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js";
+      const PROJECT_PREFIX = "bchop_217ef_";
+      const ROOM_ACTIVE_KEY = PROJECT_PREFIX + "active_room_v1";
+      const ROOM_DATA_PREFIX = PROJECT_PREFIX + "room_data_live_";
+      const ROOM_TOPICS_PREFIX = PROJECT_PREFIX + "room_topics_live_";
+      const ROOM_COLORS_PREFIX = PROJECT_PREFIX + "room_colors_live_";
+      const FB_COMPAT_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
+      const FB_DB_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js";
 
-const DEFAULT_ROOM = "ROOM_217EF"; // ตั้งชื่อห้องตั้งต้นให้ไม่ซ้ำข้ามโปรเจกต์
-const PARTNER_ROOM = "PARTNER_217EF";
-const DEFAULT_MONTH = "Dec26";
+      const DEFAULT_ROOM = "ROOM_217EF";
+      const PARTNER_ROOM = "PARTNER_217EF";
+      const DEFAULT_MONTH = "Dec26";
 
       const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       const MONTH_TH_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
@@ -1122,7 +1123,6 @@ const DEFAULT_MONTH = "Dec26";
       let fbCurrentRoomPath = "";
       let isApplyingRemoteUpdate = false;
       let lastAppliedTs = 0;
-      let bootTimestamp = Date.now();
 
       function isUserInteractingWithForm() {
         const activeTag = document.activeElement && document.activeElement.tagName;
@@ -1390,7 +1390,7 @@ const DEFAULT_MONTH = "Dec26";
         return fresh;
       }
 
-    async function pushRoomToCloud(roomCode, dataObj, topicsObj, colorsObj, forceOverwriteEmpty) {
+      async function pushRoomToCloud(roomCode, dataObj, topicsObj, colorsObj, forceOverwriteEmpty) {
         if (isApplyingRemoteUpdate) return Promise.resolve();
         const code = normalizeRoom(roomCode);
         const cleanData = sanitizeRoomPayload(dataObj, code) || getDefaultRoomPayload();
@@ -1483,7 +1483,7 @@ const DEFAULT_MONTH = "Dec26";
         const cleanRemote = sanitizeRoomPayload(val.data, code);
         if (!cleanRemote) return false;
 
-   const remoteTs = Number(val.updatedAt) || Number(cleanRemote.updatedAt) || 0;
+        const remoteTs = Number(val.updatedAt) || Number(cleanRemote.updatedAt) || 0;
         const localData = loadRoomData(code);
         const localEntries = countRoomEntries(localData);
         const remoteEntries = countRoomEntries(cleanRemote);
@@ -1523,7 +1523,7 @@ const DEFAULT_MONTH = "Dec26";
             try { localStorage.setItem(ROOM_COLORS_PREFIX + code, JSON.stringify(val.colors)); } catch (_) {}
           }
 
-         const orderedCleanMonths = {};
+          const orderedCleanMonths = {};
           sortMonthKeys(Object.keys(cleanRemote.months || {})).forEach((k) => {
             orderedCleanMonths[k] = cleanRemote.months[k];
           });
@@ -1626,9 +1626,9 @@ const DEFAULT_MONTH = "Dec26";
           if (!window.firebase.apps.length) {
             window.firebase.initializeApp(EMBEDDED_FIREBASE_CONFIG);
           }
-       const db = window.firebase.database();
-fbDbRef = db.ref(PROJECT_PREFIX + "live_v1");
-bindFirebaseRoomListener(activeRoom);
+          const db = window.firebase.database();
+          fbDbRef = db.ref(PROJECT_PREFIX + "live_v1");
+          bindFirebaseRoomListener(activeRoom);
         } catch (_) {
           fbDbRef = null;
           setSyncStatus("offline", "ออฟไลน์");
@@ -2199,13 +2199,17 @@ bindFirebaseRoomListener(activeRoom);
           const itemFixedColor = getStaticDisplayColor(item.title, colorRegistry);
           const isLinkedDebtExpense = activeTab === "expense" && Boolean(item.linkedDebtPayId);
           const isIncomeFromDebt = activeTab === "income" && Boolean(item.sourceDebtAccountId);
+          const isDebtRelatedItem = activeTab === "debtpay" || isLinkedDebtExpense;
+
+          const curInterest = Math.max(0, Number(item.interest) || 0);
+          const curPrincipal = isDebtRelatedItem
+            ? (Number(item.principal) > 0 ? Number(item.principal) : Math.max(0, (Number(item.amount) || 0) - curInterest))
+            : Math.max(0, Number(item.amount) || 0);
 
           let subParts = [];
           if (item.note) subParts.push(item.note);
-          if (Number(item.principal) > 0 || Number(item.interest) > 0) {
-            subParts.push(`ต้น ${formatBaht(item.principal)} + ดอก ${formatBaht(item.interest)}`);
-          } else if (isLinkedDebtExpense) {
-            subParts.push("มาจากกองตัดหนี้");
+          if (isDebtRelatedItem || Number(item.principal) > 0 || Number(item.interest) > 0) {
+            subParts.push(`ต้น ${formatBaht(curPrincipal)} + ดอก ${formatBaht(curInterest)}`);
           } else if (isIncomeFromDebt) {
             subParts.push("รับจากหนี้สิน (+หนี้)");
           }
@@ -2235,26 +2239,68 @@ bindFirebaseRoomListener(activeRoom);
 
           const drawer = document.createElement("div");
           drawer.className = "item-drawer" + (openDrawerId === item.id ? " open" : "");
-          drawer.innerHTML = `
-            <div class="row-2">
+
+          if (isDebtRelatedItem) {
+            drawer.innerHTML = `
               <div>
                 <label class="field-label">แก้ไขชื่อกอง</label>
                 <input type="text" class="input-box edit-title" value="${escapeAttr(item.title)}" style="padding:8px 10px;font-size:16px;" />
               </div>
-              <div>
-                <label class="field-label">แก้ไขยอดจัดสรร</label>
-                <input type="number" inputmode="decimal" class="input-box mono edit-amt" value="${Number(item.amount) || 0}" style="padding:8px 10px;font-size:16px;" />
+              <div class="row-3">
+                <div>
+                  <label class="field-label">แก้ไขยอดตัดเงินต้น</label>
+                  <input type="number" inputmode="decimal" class="input-box mono edit-prin" value="${curPrincipal}" style="padding:8px 10px;font-size:16px;" />
+                </div>
+                <div>
+                  <label class="field-label" style="color:var(--debt-accent);">แก้ไขดอกเบี้ย (บาท)</label>
+                  <input type="number" inputmode="decimal" class="input-box mono edit-intr" value="${curInterest}" style="padding:8px 10px;font-size:16px;" />
+                </div>
+                <div>
+                  <label class="field-label">ยอดจ่ายรวม</label>
+                  <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:11px;padding:9px 10px;">
+                    <span class="mono edit-debt-total-preview" style="font-size:15px;font-weight:700;color:var(--debt-accent);">${formatBaht(curPrincipal + curInterest)}</span>
+                  </div>
+                </div>
               </div>
-            </div>
-            <div>
-              <label class="field-label">โน้ต</label>
-              <input type="text" class="input-box edit-note" value="${escapeAttr(item.note || "")}" style="padding:8px 10px;font-size:16px;" />
-            </div>
-            <div style="display:flex;justify-content:space-between;gap:8px;">
-              <button type="button" class="btn-danger-soft del-item-btn">ลบรายการ</button>
-              <button type="button" class="btn-sage save-edit-btn" style="padding:8px 14px;">บันทึกแก้ไข</button>
-            </div>
-          `;
+              <div>
+                <label class="field-label">โน้ต</label>
+                <input type="text" class="input-box edit-note" value="${escapeAttr(item.note || "")}" style="padding:8px 10px;font-size:16px;" />
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <button type="button" class="btn-danger-soft del-item-btn">ลบรายการ</button>
+                <button type="button" class="btn-sage save-edit-btn" style="padding:8px 14px;">บันทึกแก้ไข</button>
+              </div>
+            `;
+
+            const updateDrawerDebtPreview = () => {
+              const pVal = Math.max(0, Number(drawer.querySelector(".edit-prin").value) || 0);
+              const iVal = Math.max(0, Number(drawer.querySelector(".edit-intr").value) || 0);
+              drawer.querySelector(".edit-debt-total-preview").textContent = formatBaht(pVal + iVal);
+            };
+            drawer.querySelector(".edit-prin").addEventListener("input", updateDrawerDebtPreview);
+            drawer.querySelector(".edit-intr").addEventListener("input", updateDrawerDebtPreview);
+          } else {
+            drawer.innerHTML = `
+              <div class="row-2">
+                <div>
+                  <label class="field-label">แก้ไขชื่อกอง</label>
+                  <input type="text" class="input-box edit-title" value="${escapeAttr(item.title)}" style="padding:8px 10px;font-size:16px;" />
+                </div>
+                <div>
+                  <label class="field-label">แก้ไขยอดจัดสรร</label>
+                  <input type="number" inputmode="decimal" class="input-box mono edit-amt" value="${Number(item.amount) || 0}" style="padding:8px 10px;font-size:16px;" />
+                </div>
+              </div>
+              <div>
+                <label class="field-label">โน้ต</label>
+                <input type="text" class="input-box edit-note" value="${escapeAttr(item.note || "")}" style="padding:8px 10px;font-size:16px;" />
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <button type="button" class="btn-danger-soft del-item-btn">ลบรายการ</button>
+                <button type="button" class="btn-sage save-edit-btn" style="padding:8px 14px;">บันทึกแก้ไข</button>
+              </div>
+            `;
+          }
 
           drawer.querySelector(".save-edit-btn").onclick = (e) => {
             e.stopPropagation();
@@ -2265,24 +2311,46 @@ bindFirebaseRoomListener(activeRoom);
             if (!targetItem) return;
 
             const oldAmt = Number(targetItem.amount) || 0;
-            const newAmt = Math.max(0, Number(drawer.querySelector(".edit-amt").value) || 0);
+            const oldIntr = Math.max(0, Number(targetItem.interest) || 0);
+            const oldPrin = isDebtRelatedItem
+              ? (Number(targetItem.principal) > 0 ? Number(targetItem.principal) : Math.max(0, oldAmt - oldIntr))
+              : (Number(targetItem.principal) > 0 ? Number(targetItem.principal) : oldAmt);
+
             const newTitle = drawer.querySelector(".edit-title").value.trim() || targetItem.title;
             const newNote = drawer.querySelector(".edit-note").value.trim();
 
-            const oldPrin = Number(targetItem.principal) > 0 ? Number(targetItem.principal) : oldAmt;
-            const newPrin = targetItem.linkedDebtPayId || activeTab === "debtpay"
-              ? Math.max(0, newAmt - (Number(targetItem.interest) || 0))
-              : newAmt;
+            let newPrin = 0;
+            let newIntr = 0;
+            let newAmt = 0;
+
+            if (isDebtRelatedItem) {
+              newPrin = Math.max(0, Number(drawer.querySelector(".edit-prin").value) || 0);
+              newIntr = Math.max(0, Number(drawer.querySelector(".edit-intr").value) || 0);
+              if (newPrin <= 0 && newIntr <= 0) {
+                return showToast("กรอกยอดตัดเงินต้นหรือดอกเบี้ยก่อนครับ");
+              }
+              newAmt = newPrin + newIntr;
+            } else {
+              newAmt = Math.max(0, Number(drawer.querySelector(".edit-amt").value) || 0);
+              newPrin = newAmt;
+              newIntr = 0;
+            }
 
             targetItem.title = newTitle;
             targetItem.amount = newAmt;
             targetItem.principal = newPrin;
+            targetItem.interest = newIntr;
             targetItem.note = newNote;
 
             if (activeTab === "debtpay") {
               if (targetItem.debtAccountId) {
                 const debtObj = (freshRoom.debtAccounts || []).find((d) => d.id === targetItem.debtAccountId);
-                if (debtObj) debtObj.balance = Math.max(0, debtObj.balance - (newPrin - oldPrin));
+                if (debtObj) {
+                  debtObj.balance = Math.max(0, (Number(debtObj.balance) || 0) - (newPrin - oldPrin));
+                  if ((Number(debtObj.initialBalance) || 0) < debtObj.balance) {
+                    debtObj.initialBalance = debtObj.balance;
+                  }
+                }
               }
               if (Array.isArray(bucket.expense)) {
                 const linkedExp = bucket.expense.find((eItem) => eItem.linkedDebtPayId === targetItem.id);
@@ -2290,6 +2358,7 @@ bindFirebaseRoomListener(activeRoom);
                   linkedExp.title = newTitle;
                   linkedExp.amount = newAmt;
                   linkedExp.principal = newPrin;
+                  linkedExp.interest = newIntr;
                   linkedExp.note = newNote;
                 }
               }
@@ -2299,11 +2368,17 @@ bindFirebaseRoomListener(activeRoom);
                 if (linkedDp) {
                   if (linkedDp.debtAccountId) {
                     const debtObj = (freshRoom.debtAccounts || []).find((d) => d.id === linkedDp.debtAccountId);
-                    if (debtObj) debtObj.balance = Math.max(0, debtObj.balance - (newPrin - oldPrin));
+                    if (debtObj) {
+                      debtObj.balance = Math.max(0, (Number(debtObj.balance) || 0) - (newPrin - oldPrin));
+                      if ((Number(debtObj.initialBalance) || 0) < debtObj.balance) {
+                        debtObj.initialBalance = debtObj.balance;
+                      }
+                    }
                   }
                   linkedDp.title = newTitle;
                   linkedDp.amount = newAmt;
                   linkedDp.principal = newPrin;
+                  linkedDp.interest = newIntr;
                   linkedDp.note = newNote;
                 }
               }
@@ -2333,7 +2408,7 @@ bindFirebaseRoomListener(activeRoom);
 
             const refundPrin = Number(targetItem.principal) > 0
               ? Number(targetItem.principal)
-              : (Number(targetItem.amount) || 0);
+              : Math.max(0, (Number(targetItem.amount) || 0) - (Number(targetItem.interest) || 0));
 
             if (activeTab === "debtpay") {
               if (targetItem.debtAccountId) {
@@ -2349,7 +2424,7 @@ bindFirebaseRoomListener(activeRoom);
                 if (linkedDp && linkedDp.debtAccountId) {
                   const dpPrin = Number(linkedDp.principal) > 0
                     ? Number(linkedDp.principal)
-                    : (Number(linkedDp.amount) || 0);
+                    : Math.max(0, (Number(linkedDp.amount) || 0) - (Number(linkedDp.interest) || 0));
                   const debtObj = (freshRoom.debtAccounts || []).find((d) => d.id === linkedDp.debtAccountId);
                   if (debtObj) debtObj.balance = (Number(debtObj.balance) || 0) + dpPrin;
                 }
