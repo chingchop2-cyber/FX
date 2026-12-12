@@ -653,12 +653,21 @@
       </section>
 
       <section class="card" id="budgetProgressCard">
-        <div class="budget-head-row">
-          <div>
+        <div class="budget-head-row" style="margin-bottom:8px;">
+          <div style="min-width:0;flex:1;">
             <div style="font-size:12px;color:var(--text-secondary);">เงินเหลือรวมตามกรอบ (<span class="mono" id="budgetMonthTag">Dec26</span>)</div>
-            <div class="budget-rem-big mono val-net" id="budgetTotalRemaining">฿0</div>
+            <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:2px;">
+              <div class="budget-rem-big mono val-net" id="budgetTotalRemaining">฿0</div>
+              <div class="mono" id="budgetTotalOverallPct" style="font-size:13px;font-weight:800;color:var(--sage-main);">ใช้ไป 0%</div>
+            </div>
+            <div class="mono" id="budgetTotalRatioSub" style="font-size:11px;color:var(--text-secondary);margin-top:3px;">ใช้ไป ฿0 / งบเต็ม ฿0</div>
           </div>
-          <button type="button" class="btn-ghost" id="openBudgetLimitModalBtn" style="padding:6px 10px;font-size:11px;">ตั้งกรอบ / สรุปปลายเดือน</button>
+          <button type="button" class="btn-ghost" id="openBudgetLimitModalBtn" style="padding:6px 10px;font-size:11px;flex-shrink:0;">ตั้งกรอบ / สรุปปลายเดือน</button>
+        </div>
+        <div id="budgetOverallTrackWrap" style="margin-bottom:12px;display:none;">
+          <div class="b-track" style="height:10px;margin-bottom:0;">
+            <div class="b-fill" id="budgetOverallFill" style="width:0%;"></div>
+          </div>
         </div>
         <div class="budget-progress-list" id="budgetProgressList"></div>
       </section>
@@ -1878,6 +1887,10 @@ bindFirebaseRoomListener(activeRoom);
       function renderBudgetProgressBars(roomData, colorRegistry) {
         document.getElementById("budgetMonthTag").textContent = activeMonth;
         const listEl = document.getElementById("budgetProgressList");
+        const overallTrackWrap = document.getElementById("budgetOverallTrackWrap");
+        const overallFill = document.getElementById("budgetOverallFill");
+        const overallPctEl = document.getElementById("budgetTotalOverallPct");
+        const ratioSubEl = document.getElementById("budgetTotalRatioSub");
         listEl.innerHTML = "";
 
         const rows = (roomData.customBudgets && Array.isArray(roomData.customBudgets[activeMonth]))
@@ -1886,7 +1899,11 @@ bindFirebaseRoomListener(activeRoom);
 
         if (rows.length === 0) {
           document.getElementById("budgetTotalRemaining").textContent = "฿0";
-          document.getElementById("budgetTotalRemaining").className = "budget-rem-big val-net";
+          document.getElementById("budgetTotalRemaining").className = "budget-rem-big mono val-net";
+          overallPctEl.textContent = "ใช้ไป 0%";
+          overallPctEl.style.color = "var(--text-secondary)";
+          ratioSubEl.textContent = "ใช้ไป ฿0 / งบเต็ม ฿0";
+          overallTrackWrap.style.display = "none";
           listEl.innerHTML = '<div class="empty-msg" style="padding:10px 0;">ยังไม่ได้ตั้งกรอบงบเดือนนี้ กด "ตั้งกรอบ / สรุปปลายเดือน" เพื่อเพิ่มกองได้เลยครับ</div>';
           return;
         }
@@ -1917,16 +1934,16 @@ bindFirebaseRoomListener(activeRoom);
                 ${escapeHtml(catName)}
               </span>
               <span class="b-prog-pct" style="color:${isOver ? "var(--danger-accent)" : (isWarn ? "var(--expense-accent)" : "var(--text-primary)")};">
-                ${rawPct}%
+                ${rawPct}%${isOver && bgt > 0 ? ` (เกิน +${rawPct - 100}%)` : ""}
               </span>
             </div>
             <div class="b-track">
               <div class="b-fill ${isOver ? "over" : (isWarn ? "warn" : "")}" style="width:${barWidth}%;"></div>
             </div>
             <div class="b-prog-bottom">
-              <span>กรอบ ${formatBaht(bgt)} • ใช้ไป <strong style="color:${isOver ? "var(--danger-accent)" : "#7cc6fe"};">${formatBaht(act)}</strong></span>
-              <span style="color:${rem < 0 ? "var(--danger-accent)" : "var(--text-primary)"};font-weight:700;">
-                ${rem < 0 ? "เกิน " + formatBaht(Math.abs(rem)) : "เหลือ " + formatBaht(rem)}
+              <span>ใช้ไป <strong style="color:${isOver ? "var(--danger-accent)" : "#7cc6fe"};">${formatBaht(act)}</strong> / ${formatBaht(bgt)}</span>
+              <span style="color:${rem < 0 ? "var(--danger-accent)" : "var(--sage-main)"};font-weight:700;">
+                ${rem < 0 ? "เกินงบ " + formatBaht(Math.abs(rem)) : "เหลือ " + formatBaht(rem)}
               </span>
             </div>
           `;
@@ -1934,9 +1951,31 @@ bindFirebaseRoomListener(activeRoom);
         });
 
         const totalRem = totalBudgetSum - totalActualSum;
+        const totalPct = totalBudgetSum > 0
+          ? Math.round((totalActualSum / totalBudgetSum) * 100)
+          : (totalActualSum > 0 ? 100 : 0);
+        const totalBarWidth = Math.min(100, Math.max(0, totalPct));
+        const isTotalOver = totalBudgetSum > 0 ? totalActualSum > totalBudgetSum : totalActualSum > 0;
+        const isTotalWarn = !isTotalOver && totalPct >= 80;
+
         const bigEl = document.getElementById("budgetTotalRemaining");
-        bigEl.textContent = formatBaht(totalRem);
-        bigEl.className = "budget-rem-big " + (totalRem < 0 ? "val-neg" : "val-net");
+        bigEl.textContent = totalRem < 0
+          ? `เกิน ${formatBaht(Math.abs(totalRem))}`
+          : formatBaht(totalRem);
+        bigEl.className = "budget-rem-big mono " + (totalRem < 0 ? "val-neg" : "val-net");
+
+        overallPctEl.textContent = isTotalOver && totalBudgetSum > 0
+          ? `ใช้ไป ${totalPct}% (เกิน +${totalPct - 100}%)`
+          : `ใช้ไป ${totalPct}%`;
+        overallPctEl.style.color = isTotalOver
+          ? "var(--danger-accent)"
+          : (isTotalWarn ? "var(--expense-accent)" : "var(--sage-main)");
+
+        ratioSubEl.innerHTML = `ใช้ไป <strong style="color:${isTotalOver ? "var(--danger-accent)" : "#7cc6fe"};">${formatBaht(totalActualSum)}</strong> / งบเต็ม <strong>${formatBaht(totalBudgetSum)}</strong>`;
+
+        overallTrackWrap.style.display = "block";
+        overallFill.className = "b-fill " + (isTotalOver ? "over" : (isTotalWarn ? "warn" : ""));
+        overallFill.style.width = `${totalBarWidth}%`;
       }
 
       function renderApp(scrollMonthsBar) {
